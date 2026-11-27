@@ -1,4 +1,104 @@
-<script>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Free Tuner — Afinador Sem Anúncios</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .needle-transition {
+      transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 150px 145px;
+    }
+    .glow-tuned { box-shadow: 0 0 28px rgba(16, 185, 129, 0.28); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 antialiased">
+
+  <main class="w-full max-w-md mx-auto space-y-5">
+    <header class="flex items-center justify-between gap-3">
+      <div>
+        <span class="font-mono-tech text-[11px] uppercase tracking-widest text-emerald-400 font-semibold">Estúdio • Zero Anúncios</span>
+        <h1 class="text-xl font-bold text-white">Real Free Tuner</h1>
+      </div>
+      <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono-tech text-xs">
+        <span class="text-slate-400">A4:</span>
+        <button id="a4-down" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">-</button>
+        <span id="a4-value" class="text-emerald-400 font-bold w-12 text-center">440Hz</span>
+        <button id="a4-up" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">+</button>
+      </div>
+    </header>
+
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono-tech text-xs">
+      <button data-mode="bass4" class="mode-btn py-2 px-2.5 rounded-xl font-bold bg-emerald-500 text-slate-950">Baixo 4C</button>
+      <button data-mode="bass5" class="mode-btn py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800">Baixo 5C</button>
+      <button data-mode="bassDropD" class="mode-btn py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800">Drop D</button>
+      <button data-mode="guitar" class="mode-btn py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800">Guitarra</button>
+      <button data-mode="chromatic" class="mode-btn col-span-2 py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800">Cromático (Livre)</button>
+    </section>
+
+    <section id="tuner-card" class="bg-slate-900/95 border-2 border-slate-800 rounded-3xl p-6 space-y-4 transition-all">
+      <div class="relative w-full max-w-[300px] mx-auto">
+        <svg viewBox="0 0 300 165" class="w-full h-auto overflow-visible">
+          <path d="M 30 145 A 120 120 0 0 1 270 145" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round" />
+          <path d="M 139 25.5 A 120 120 0 0 1 161 25.5" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" opacity="0.85" />
+          <g stroke="#475569" stroke-width="2" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b" text-anchor="middle">
+            <line x1="30" y1="145" x2="42" y2="145" /><text x="16" y="148" stroke="none">-50</text>
+            <line x1="65" y1="60" x2="74" y2="69" /><text x="54" y="52" stroke="none">-25</text>
+            <line x1="150" y1="20" x2="150" y2="33" stroke="#10b981" stroke-width="3" />
+            <line x1="235" y1="60" x2="226" y2="69" /><text x="246" y="52" stroke="none">+25</text>
+            <line x1="270" y1="145" x2="258" y2="145" /><text x="284" y="148" stroke="none">+50</text>
+          </g>
+          <g id="tuner-needle" class="needle-transition" style="transform: rotate(0deg);">
+            <line x1="150" y1="145" x2="150" y2="34" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" id="needle-line" />
+            <circle cx="150" cy="145" r="9" fill="#0f172a" stroke="#10b981" stroke-width="3" id="needle-hub" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="text-center space-y-1.5">
+        <div class="flex items-baseline justify-center gap-1">
+          <span id="note-name" class="font-mono-tech text-6xl font-extrabold text-slate-400">--</span>
+          <span id="note-octave" class="font-mono-tech text-2xl font-bold text-slate-500"></span>
+        </div>
+        <div class="flex items-center justify-center gap-3 font-mono-tech text-xs">
+          <span id="freq-display" class="text-slate-400">0.0 Hz</span>
+          <span class="text-slate-700">|</span>
+          <span id="cents-display" class="text-slate-400">0 cents</span>
+        </div>
+        <div class="pt-1">
+          <span id="status-badge" class="inline-flex items-center px-3.5 py-1 rounded-full font-mono-tech text-xs font-bold bg-slate-800 text-slate-400">
+            Toque em "Ativar Microfone" para começar
+          </span>
+        </div>
+      </div>
+
+      <button id="mic-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono-tech font-bold text-xs uppercase tracking-wider transition-colors">
+        <span id="mic-btn-text">Ativar Microfone</span>
+      </button>
+      <div id="mic-error" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200"></div>
+    </section>
+
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-mono-tech uppercase tracking-wider text-slate-300 font-bold">Cordas &amp; Som de Referência</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Toque para ouvir a nota (ou travar a corda)</p>
+        </div>
+        <button id="stop-tone-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono-tech text-[11px] font-semibold">Parar som</button>
+      </div>
+      <div id="strings-grid" class="flex flex-wrap gap-2"></div>
+    </section>
+  </main>
+
+  <script>
     const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
     const TUNINGS = {
       bass4: { minHz: 34, maxHz: 180, strings: [{ name: 'E', octave: 1, midi: 28 }, { name: 'A', octave: 1, midi: 33 }, { name: 'D', octave: 2, midi: 38 }, { name: 'G', octave: 2, midi: 43 }] },
@@ -45,7 +145,7 @@
       let rms = 0;
       for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
       rms = Math.sqrt(rms / SIZE);
-      if (rms < 0.015) return -1; // Noise gate mais firme contra ruído de fundo
+      if (rms < 0.015) return -1;
 
       let r1 = 0, r2 = SIZE - 1, thres = 0.2 * rms;
       for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) > thres) { r1 = i; break; }
@@ -69,14 +169,12 @@
       const maxLag = Math.min(len - 2, Math.floor(sampleRate / minHz));
       if (minLag >= maxLag) return -1;
 
-      // Encontra o máximo global na faixa do instrumento
       let maxval = -1;
       for (let i = minLag; i <= maxLag; i++) {
         if (c[i] > maxval) maxval = c[i];
       }
-      if (maxval < c[0] * 0.55) return -1; // Exige onda mais limpa e definida
+      if (maxval < c[0] * 0.55) return -1;
 
-      // Prefere o primeiro pico forte (>= 85% do máximo) para evitar erro de oitava abaixo
       let maxpos = -1;
       for (let i = minLag; i <= maxLag; i++) {
         if (c[i] >= maxval * 0.85 && c[i] > c[i - 1] && c[i] >= c[i + 1]) {
@@ -98,7 +196,6 @@
       if (freqBuffer.length < 3) return -1;
       const sorted = [...freqBuffer].sort((a, b) => a - b);
       const mid = sorted[Math.floor(sorted.length / 2)];
-      // Descarta se a leitura atual estiver muito distante da mediana (pico isolado)
       if (Math.abs(newFreq - mid) / mid > 0.04) return -1;
       return mid;
     }
@@ -290,3 +387,5 @@
 
     renderStrings();
   </script>
+</body>
+</html>
