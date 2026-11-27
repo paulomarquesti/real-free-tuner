@@ -1,0 +1,17 @@
+{
+  "name": "Real Free Tuner",
+  "short_name": "Free Tuner",
+  "description": "Afinador de precisão para baixo, guitarra e cromático. 100% gratuito e sem anúncios.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
