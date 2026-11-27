@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Afinador Cromático &amp; Baixo — Sem Anúncios</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .needle-transition {
+      transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 150px 145px;
+    }
+    .glow-tuned { box-shadow: 0 0 28px rgba(16, 185, 129, 0.28); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 antialiased">
+
+  <main class="w-full max-w-md mx-auto space-y-5">
+    <header class="flex items-center justify-between gap-3">
+      <div>
+        <span class="font-mono-tech text-[11px] uppercase tracking-widest text-emerald-400 font-semibold">Estúdio • Zero Anúncios</span>
+        <h1 class="text-xl font-bold text-white">Afinador de Precisão</h1>
+      </div>
+      <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono-tech text-xs">
+        <span class="text-slate-400">A4:</span>
+        <button id="a4-down" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">-</button>
+        <span id="a4-value" class="text-emerald-400 font-bold w-12 text-center">440Hz</span>
+        <button id="a4-up" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">+</button>
+      </div>
+    </header>
+
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono-tech text-xs">
+      <button data-mode="bass4" class="mode-btn py-2 px-2.5 rounded-xl font-bold bg-emerald-500 text-slate-950">Baixo 4C</button>
+      <button data-mode="bass5" class="mode-btn py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800">Baixo 5C</button>
+      <button data-mode="bassDropD" class="mode-btn py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800">Drop D</button>
+      <button data-mode="guitar" class="mode-btn py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800">Guitarra</button>
+      <button data-mode="chromatic" class="mode-btn col-span-2 py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800">Cromático (Livre)</button>
+    </section>
+
+    <section id="tuner-card" class="bg-slate-900/95 border-2 border-slate-800 rounded-3xl p-6 space-y-4 transition-all">
+      <div class="relative w-full max-w-[300px] mx-auto">
+        <svg viewBox="0 0 300 165" class="w-full h-auto overflow-visible">
+          <path d="M 30 145 A 120 120 0 0 1 270 145" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round" />
+          <path d="M 139 25.5 A 120 120 0 0 1 161 25.5" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" opacity="0.85" />
+          <g stroke="#475569" stroke-width="2" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b" text-anchor="middle">
+            <line x1="30" y1="145" x2="42" y2="145" /><text x="16" y="148" stroke="none">-50</text>
+            <line x1="65" y1="60" x2="74" y2="69" /><text x="54" y="52" stroke="none">-25</text>
+            <line x1="150" y1="20" x2="150" y2="33" stroke="#10b981" stroke-width="3" />
+            <line x1="235" y1="60" x2="226" y2="69" /><text x="246" y="52" stroke="none">+25</text>
+            <line x1="270" y1="145" x2="258" y2="145" /><text x="284" y="148" stroke="none">+50</text>
+          </g>
+          <g id="tuner-needle" class="needle-transition" style="transform: rotate(0deg);">
+            <line x1="150" y1="145" x2="150" y2="34" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" id="needle-line" />
+            <circle cx="150" cy="145" r="9" fill="#0f172a" stroke="#10b981" stroke-width="3" id="needle-hub" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="text-center space-y-1.5">
+        <div class="flex items-baseline justify-center gap-1">
+          <span id="note-name" class="font-mono-tech text-6xl font-extrabold text-slate-400">--</span>
+          <span id="note-octave" class="font-mono-tech text-2xl font-bold text-slate-500"></span>
+        </div>
+        <div class="flex items-center justify-center gap-3 font-mono-tech text-xs">
+          <span id="freq-display" class="text-slate-400">0.0 Hz</span>
+          <span class="text-slate-700">|</span>
+          <span id="cents-display" class="text-slate-400">0 cents</span>
+        </div>
+        <div class="pt-1">
+          <span id="status-badge" class="inline-flex items-center px-3.5 py-1 rounded-full font-mono-tech text-xs font-bold bg-slate-800 text-slate-400">
+            Toque em "Ativar Microfone" para começar
+          </span>
+        </div>
+      </div>
+
+      <button id="mic-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono-tech font-bold text-xs uppercase tracking-wider transition-colors">
+        <span id="mic-btn-text">Ativar Microfone</span>
+      </button>
+      <div id="mic-error" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200"></div>
+    </section>
+
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-mono-tech uppercase tracking-wider text-slate-300 font-bold">Cordas &amp; Som de Referência</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Toque para ouvir a nota (ou travar a corda)</p>
+        </div>
+        <button id="stop-tone-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono-tech text-[11px] font-semibold">Parar som</button>
+      </div>
+      <div id="strings-grid" class="flex flex-wrap gap-2"></div>
+    </section>
+  </main>
+
+  <script>
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const TUNINGS = {
+      bass4: { strings: [{ name: 'E', octave: 1, midi: 28 }, { name: 'A', octave: 1, midi: 33 }, { name: 'D', octave: 2, midi: 38 }, { name: 'G', octave: 2, midi: 43 }] },
+      bass5: { strings: [{ name: 'B', octave: 0, midi: 23 }, { name: 'E', octave: 1, midi: 28 }, { name: 'A', octave: 1, midi: 33 }, { name: 'D', octave: 2, midi: 38 }, { name: 'G', octave: 2, midi: 43 }] },
+      bassDropD: { strings: [{ name: 'D', octave: 1, midi: 26 }, { name: 'A', octave: 1, midi: 33 }, { name: 'D', octave: 2, midi: 38 }, { name: 'G', octave: 2, midi: 43 }] },
+      guitar: { strings: [{ name: 'E', octave: 2, midi: 40 }, { name: 'A', octave: 2, midi: 45 }, { name: 'D', octave: 3, midi: 50 }, { name: 'G', octave: 3, midi: 55 }, { name: 'B', octave: 3, midi: 59 }, { name: 'E', octave: 4, midi: 64 }] },
+      chromatic: { strings: [] }
+    };
+
+    let a4Freq = 440, currentMode = 'bass4', lockedStringMidi = null;
+    let audioCtx = null, analyser = null, micStream = null, isListening = false, rafId = null;
+    let toneOsc1 = null, toneOsc2 = null, toneGain = null, playingMidi = null;
+    let smoothedCents = 0, lastValidTime = 0;
+
+    const midiToFreq = (midi) => a4Freq * Math.pow(2, (midi - 69) / 12);
+
+    function freqToNoteInfo(freq) {
+      const midiFloat = 69 + 12 * Math.log2(freq / a4Freq);
+      let targetMidi;
+      if (lockedStringMidi !== null) {
+        targetMidi = lockedStringMidi;
+      } else if (currentMode !== 'chromatic' && TUNINGS[currentMode].strings.length > 0) {
+        const strings = TUNINGS[currentMode].strings;
+        let closest = strings[0], minDiff = Math.abs(midiFloat - strings[0].midi);
+        for (const s of strings) {
+          const diff = Math.abs(midiFloat - s.midi);
+          if (diff < minDiff) { minDiff = diff; closest = s; }
+        }
+        targetMidi = minDiff <= 3.5 ? closest.midi : Math.round(midiFloat);
+      } else {
+        targetMidi = Math.round(midiFloat);
+      }
+      const targetFreq = midiToFreq(targetMidi);
+      return {
+        name: NOTE_NAMES[((targetMidi % 12) + 12) % 12],
+        octave: Math.floor(targetMidi / 12) - 1,
+        cents: 1200 * Math.log2(freq / targetFreq)
+      };
+    }
+
+    function autoCorrelate(buf, sampleRate) {
+      const SIZE = buf.length;
+      let rms = 0;
+      for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / SIZE);
+      if (rms < 0.008) return -1;
+
+      let r1 = 0, r2 = SIZE - 1, thres = 0.2 * rms;
+      for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) > thres) { r1 = i; break; }
+      for (let i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) > thres) { r2 = SIZE - i; break; }
+
+      const sliced = buf.slice(r1, r2), len = sliced.length;
+      if (len < 64) return -1;
+
+      const c = new Float32Array(len);
+      for (let i = 0; i < len; i++) {
+        let sum = 0;
+        for (let j = 0; j < len - i; j++) sum += sliced[j] * sliced[j + i];
+        c[i] = sum;
+      }
+
+      let d = 0;
+      while (d < len - 1 && c[d] > c[d + 1]) d++;
+
+      let maxval = -1, maxpos = -1;
+      const minLag = Math.max(d, Math.floor(sampleRate / 1200));
+      const maxLag = Math.min(len - 2, Math.floor(sampleRate / 27));
+      for (let i = minLag; i <= maxLag; i++) {
+        if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+      }
+      if (maxpos <= 0 || maxval < c[0] * 0.35) return -1;
+
+      const x1 = c[maxpos - 1], x2 = c[maxpos], x3 = c[maxpos + 1];
+      const a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+      const T0 = a !== 0 ? maxpos - b / (2 * a) : maxpos;
+      return sampleRate / T0;
+    }
+
+    function updateDisplay(freq) {
+      const card = document.getElementById('tuner-card');
+      const noteEl = document.getElementById('note-name');
+      const octEl = document.getElementById('note-octave');
+      const freqEl = document.getElementById('freq-display');
+      const centsEl = document.getElementById('cents-display');
+      const badgeEl = document.getElementById('status-badge');
+      const needleEl = document.getElementById('tuner-needle');
+      const needleLine = document.getElementById('needle-line');
+      const needleHub = document.getElementById('needle-hub');
+
+      if (freq <= 0) {
+        if (Date.now() - lastValidTime > 1200 && isListening) {
+          noteEl.className = 'font-mono-tech text-6xl font-extrabold text-slate-500';
+          badgeEl.className = 'inline-flex items-center px-3.5 py-1 rounded-full font-mono-tech text-xs font-bold bg-slate-800 text-slate-400';
+          badgeEl.textContent = 'Ouvindo... toque uma corda';
+          card.classList.remove('border-emerald-500', 'glow-tuned');
+          card.classList.add('border-slate-800');
+          needleEl.style.transform = 'rotate(0deg)';
+          needleLine.setAttribute('stroke', '#64748b');
+        }
+        return;
+      }
+
+      lastValidTime = Date.now();
+      const info = freqToNoteInfo(freq);
+      const clampedCents = Math.max(-50, Math.min(50, info.cents));
+      smoothedCents = smoothedCents * 0.65 + clampedCents * 0.35;
+      needleEl.style.transform = `rotate(${((smoothedCents / 50) * 75).toFixed(1)}deg)`;
+
+      noteEl.textContent = info.name;
+      octEl.textContent = info.octave;
+      freqEl.textContent = `${freq.toFixed(1)} Hz`;
+      const rc = Math.round(info.cents);
+      centsEl.textContent = `${rc > 0 ? '+' : ''}${rc} cents`;
+
+      if (Math.abs(info.cents) <= 5) {
+        noteEl.className = 'font-mono-tech text-6xl font-extrabold text-emerald-400';
+        badgeEl.className = 'inline-flex items-center px-3.5 py-1 rounded-full font-mono-tech text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        badgeEl.textContent = 'AFINADO';
+        card.classList.add('border-emerald-500', 'glow-tuned');
+        needleLine.setAttribute('stroke', '#10b981');
+        needleHub.setAttribute('stroke', '#10b981');
+      } else if (info.cents < -5) {
+        noteEl.className = 'font-mono-tech text-6xl font-extrabold text-amber-400';
+        badgeEl.className = 'inline-flex items-center px-3.5 py-1 rounded-full font-mono-tech text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        badgeEl.textContent = 'Baixo (Apertar ↑)';
+        card.classList.remove('border-emerald-500', 'glow-tuned');
+        needleLine.setAttribute('stroke', '#fbbf24');
+        needleHub.setAttribute('stroke', '#fbbf24');
+      } else {
+        noteEl.className = 'font-mono-tech text-6xl font-extrabold text-rose-400';
+        badgeEl.className = 'inline-flex items-center px-3.5 py-1 rounded-full font-mono-tech text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        badgeEl.textContent = 'Alto (Afrouxar ↓)';
+        card.classList.remove('border-emerald-500', 'glow-tuned');
+        needleLine.setAttribute('stroke', '#fb7185');
+        needleHub.setAttribute('stroke', '#fb7185');
+      }
+    }
+
+    function loop() {
+      if (!isListening || !analyser) return;
+      const buf = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(buf);
+      updateDisplay(autoCorrelate(buf, audioCtx.sampleRate));
+      rafId = requestAnimationFrame(loop);
+    }
+
+    async function startMic() {
+      const errEl = document.getElementById('mic-error');
+      errEl.classList.add('hidden');
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, autoGainControl: false, noiseSuppression: false }
+        });
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        const source = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 4096;
+        source.connect(analyser);
+        isListening = true;
+        document.getElementById('mic-btn').className = 'w-full py-3 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-mono-tech font-bold text-xs uppercase tracking-wider';
+        document.getElementById('mic-btn-text').textContent = 'Desativar Microfone';
+        document.getElementById('status-badge').textContent = 'Ouvindo... toque uma corda';
+        loop();
+      } catch (err) {
+        errEl.textContent = 'Não foi possível acessar o microfone. Verifique as permissões do navegador ou abra o arquivo via HTTPS / localhost.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function stopMic() {
+      isListening = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      document.getElementById('mic-btn').className = 'w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono-tech font-bold text-xs uppercase tracking-wider';
+      document.getElementById('mic-btn-text').textContent = 'Ativar Microfone';
+      document.getElementById('status-badge').textContent = 'Microfone pausado';
+    }
+
+    function playReferenceTone(midi) {
+      if (playingMidi === midi) { stopReferenceTone(); return; }
+      stopReferenceTone();
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const freq = midiToFreq(midi), now = audioCtx.currentTime;
+      toneGain = audioCtx.createGain();
+      toneGain.gain.setValueAtTime(0.001, now);
+      toneGain.gain.exponentialRampToValueAtTime(0.28, now + 0.06);
+      toneOsc1 = audioCtx.createOscillator();
+      toneOsc1.type = 'triangle';
+      toneOsc1.frequency.setValueAtTime(freq, now);
+      toneOsc2 = audioCtx.createOscillator();
+      toneOsc2.type = 'sine';
+      toneOsc2.frequency.setValueAtTime(freq * 2, now);
+      const g2 = audioCtx.createGain();
+      g2.gain.setValueAtTime(0.35, now);
+      toneOsc1.connect(toneGain);
+      toneOsc2.connect(g2);
+      g2.connect(toneGain);
+      toneGain.connect(audioCtx.destination);
+      toneOsc1.start(now); toneOsc2.start(now);
+      playingMidi = midi;
+      document.getElementById('stop-tone-btn').classList.remove('hidden');
+      renderStrings();
+    }
+
+    function stopReferenceTone() {
+      if (toneOsc1) { try { toneOsc1.stop(); toneOsc1.disconnect(); } catch (e) {} toneOsc1 = null; }
+      if (toneOsc2) { try { toneOsc2.stop(); toneOsc2.disconnect(); } catch (e) {} toneOsc2 = null; }
+      if (toneGain) { try { toneGain.disconnect(); } catch (e) {} toneGain = null; }
+      playingMidi = null;
+      document.getElementById('stop-tone-btn').classList.add('hidden');
+      renderStrings();
+    }
+
+    function renderStrings() {
+      const grid = document.getElementById('strings-grid');
+      const strings = TUNINGS[currentMode].strings;
+      if (strings.length === 0) {
+        grid.innerHTML = '<p class="text-xs text-slate-400 font-mono-tech">Modo cromático ativo: detecta qualquer nota tocada ou cantada.</p>';
+        return;
+      }
+      grid.innerHTML = strings.map(s => {
+        const freq = midiToFreq(s.midi).toFixed(1);
+        const cls = playingMidi === s.midi ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+          : lockedStringMidi === s.midi ? 'bg-slate-800 text-emerald-400 border-emerald-500/60'
+          : 'bg-slate-950 text-slate-200 border-slate-800 hover:border-slate-600';
+        return `<button type="button" data-midi="${s.midi}" class="string-btn flex-1 min-w-[68px] py-2.5 px-2 rounded-xl border font-mono-tech text-center ${cls}">
+          <div class="text-base font-extrabold leading-none">${s.name}<span class="text-xs opacity-75">${s.octave}</span></div>
+          <div class="text-[10px] opacity-75 mt-1">${freq}Hz</div>
+        </button>`;
+      }).join('');
+    }
+
+    document.getElementById('mic-btn').addEventListener('click', () => isListening ? stopMic() : startMic());
+    document.getElementById('stop-tone-btn').addEventListener('click', stopReferenceTone);
+    document.getElementById('a4-down').addEventListener('click', () => { a4Freq = Math.max(415, a4Freq - 1); document.getElementById('a4-value').textContent = `${a4Freq}Hz`; renderStrings(); });
+    document.getElementById('a4-up').addEventListener('click', () => { a4Freq = Math.min(466, a4Freq + 1); document.getElementById('a4-value').textContent = `${a4Freq}Hz`; renderStrings(); });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode; lockedStringMidi = null; stopReferenceTone();
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          const active = b.dataset.mode === currentMode;
+          b.className = (active ? 'mode-btn py-2 px-2.5 rounded-xl font-bold bg-emerald-500 text-slate-950' : 'mode-btn py-2 px-2.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-800') + (b.dataset.mode === 'chromatic' ? ' col-span-2' : '');
+        });
+        renderStrings();
+      });
+    });
+
+    document.getElementById('strings-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('.string-btn');
+      if (!btn) return;
+      lockedStringMidi = parseInt(btn.dataset.midi, 10);
+      playReferenceTone(lockedStringMidi);
+    });
+
+    renderStrings();
+  </script>
+</body>
+</html>
